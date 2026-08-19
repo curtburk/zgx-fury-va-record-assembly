@@ -1,0 +1,18 @@
+{
+  "veteran_id": "vet_a",
+  "seed": 20260818,
+  "tokens": 602184,
+  "token_count_method": "tokenizer:nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8",
+  "pages": 971,
+  "documents": 802,
+  "characters": 1422207,
+  "key_document_pages": {
+    "dd214_supp": 1,
+    "str_1998_2003": 9,
+    "str_2004_2008": 10,
+    "vba_denial_2015": 1,
+    "pulm_consult_2019": 1,
+    "vba_claim_2023": 1
+  },
+  "evidence_separation_tokens": 581884
+}

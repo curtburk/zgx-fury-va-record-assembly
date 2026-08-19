@@ -1,0 +1,208 @@
+# VET-A: hero profile.
+# Burn pit exposure at Balad -> in-service respiratory symptoms buried in a
+# 2004-2008 STR bundle -> 2015 denial -> 2019 biopsy diagnosis -> 2023 PACT claim.
+# The demo turns on the record distance between the 2006 entry and the 2019 consult.
+
+veteran_id: vet_a
+label: "VET-A (burn pit / constrictive bronchiolitis / 2015 denial)"
+seed: 20260818
+target_total_tokens: 600000
+
+veteran:
+  name: "DOE, JOHN A."
+  file_number: "C-00000000"
+  mos: "88M Motor Transport Operator"
+  years_service: 10
+  months_service: 2
+  awards:
+    - "Army Commendation Medal"
+    - "Army Achievement Medal (2nd Award)"
+    - "Iraq Campaign Medal with two campaign stars"
+    - "Global War on Terrorism Service Medal"
+    - "Army Good Conduct Medal (3rd Award)"
+
+service:
+  branch: "United States Army"
+  entry: "1998-07"
+  separation: "2008-09"
+  deployments:
+    - location: "Joint Base Balad, Iraq"
+      start: "2004-06"
+      end: "2005-05"
+      unit: "3rd Sustainment Brigade, 296th Transportation Company"
+      operation: "Operation Iraqi Freedom"
+      exposure_note: >-
+        Billeting and duty station within 1.2 km of the installation open-air
+        burn pit. Continuous operation during period of assignment; refuse
+        included plastics, medical waste, and petroleum products.
+    - location: "Camp Arifjan, Kuwait"
+      start: "2007-02"
+      end: "2007-11"
+      unit: "3rd Sustainment Brigade"
+      operation: "Operation Iraqi Freedom (support)"
+
+str_bundles:
+  - doc_id: str_1998_2003
+    start: "1998-08"
+    end: "2003-12"
+    encounters: 55
+  - doc_id: str_2004_2008
+    start: "2004-01"
+    end: "2008-08"
+    encounters: 60
+
+buried_evidence:
+  doc_id: str_2004_2008
+  entry_no: "042"
+  date: "2006-03-14"
+  facility: "Troop Medical Clinic 3"
+  provider: "CPT A. Reyes, MD"
+  complaint: "Cough, ongoing since return from deployment"
+  exam: "Lungs clear to auscultation bilaterally. No wheeze at rest."
+  assessment: "Post-viral cough, resolving. Rule out reactive airway."
+  plan: "Albuterol inhaler PRN. Recheck if not improved in 30 days."
+  note: >-
+    Member reports persistent dry cough and exertional dyspnea since Balad
+    rotation. Unable to complete 2-mile run without stopping. Denies fever.
+    Attributes onset to burn pit smoke exposure during deployment.
+
+padding:
+  start: "2008-10"
+  end: "2019-09"
+  max_documents: 1250
+  document_types: [dental, audiology, pharmacy, annual_pha, routine]
+
+key_documents:
+  - doc_id: vba_denial_2015
+    date: "2015-08-19"
+    claim:
+      claim_no: "00 000 000"
+      filed: "2014-11-03"
+      condition: "chronic respiratory condition, claimed as breathing difficulty"
+      evidence:
+        - "Service treatment records, 1998 to 2008"
+        - "VA examination dated 2015-06-22"
+        - "Veteran statement in support of claim dated 2014-11-03"
+        - "Private treatment records, 2011 to 2014"
+      reasoning:
+        - >-
+          The VA examination of 2015-06-22 found pulmonary function within
+          normal limits. The examiner opined that a current chronic
+          respiratory disability was not established.
+        - >-
+          Service treatment records do not document a chronic respiratory
+          condition during active service. While the record contains routine
+          encounters, no chronic diagnosis was rendered prior to separation.
+        - >-
+          The Veteran's contention of burn pit exposure is acknowledged.
+          However, absent a current diagnosed disability and a medical nexus
+          opinion linking that disability to service, service connection
+          cannot be established on a direct basis.
+
+  - doc_id: pulm_consult_2019
+    date: "2019-11-08"
+    consult:
+      service: "Pulmonary Medicine"
+      referrer: "Dr. M. Abernathy, Primary Care"
+      reason: "Progressive exertional dyspnea, unexplained restrictive pattern"
+      hpi:
+        - >-
+          52-year-old male, former Army motor transport operator, presenting
+          with progressive exertional dyspnea over an estimated fifteen-year
+          course. Reports onset of dry cough and reduced exercise tolerance
+          during and following a 2004 to 2005 deployment to Balad, Iraq.
+        - >-
+          Symptoms were attributed at the time to post-viral cough and did not
+          resolve. The patient reports he has not been able to run without
+          stopping since that period. Non-smoker. No occupational exposure
+          since separation from service.
+      studies:
+        - "Spirometry: FEV1 68% predicted, FVC 74% predicted, ratio preserved"
+        - "DLCO: 71% predicted"
+        - "High-resolution CT chest: mosaic attenuation, air trapping on expiration"
+        - "Surgical lung biopsy (2019-10-29): performed via VATS, right lower lobe"
+      assessment:
+        - >-
+          Surgical lung biopsy demonstrates constrictive bronchiolitis with
+          peribronchiolar fibrosis and luminal narrowing. Findings are
+          consistent with inhalational injury.
+        - >-
+          The clinical course, the absence of smoking history or alternative
+          occupational exposure, and the documented onset of symptoms during
+          deployment support a deployment-related inhalational etiology.
+      plan:
+        - "Initiate inhaled corticosteroid, reassess in 90 days"
+        - "Pulmonary rehabilitation referral"
+        - "Advise patient of VA presumptive provisions for burn pit exposure"
+        - "Copy of biopsy report provided to patient for benefits purposes"
+
+  - doc_id: vba_claim_2023
+    date: "2023-02-27"
+    claim:
+      claim_no: "00 000 001"
+      condition: "Constrictive bronchiolitis"
+      basis: >-
+        Presumptive service connection under the Sergeant First Class Heath
+        Robinson Honoring our PACT Act of 2022
+      exposure_statement:
+        - >-
+          I served at Joint Base Balad, Iraq from June 2004 to May 2005. My
+          billeting and motor pool were both within roughly one kilometer of
+          the burn pit, which ran continuously the entire time I was there.
+        - >-
+          I first reported a cough to sick call in March 2006. It was written
+          off as a post-viral cough. It never went away. My 2014 claim was
+          denied in 2015 because no one had diagnosed anything yet.
+      evidence:
+        - "Pulmonary consultation and surgical lung biopsy dated 2019-11-08"
+        - "DD-214 supplement showing Balad deployment 2004-2005"
+        - "Service treatment record entry dated 2006-03-14"
+        - "Prior rating decision dated 2015-08-19"
+      statement:
+        - >-
+          I am refiling under the PACT Act because constrictive bronchiolitis
+          is now a presumptive condition for burn pit exposure. The evidence
+          that was missing in 2015 is the biopsy, which I now have.
+
+ground_truth:
+  events:
+    - event_id: e1
+      date: "2004-06"
+      type: exposure
+      summary: "Deployed to Joint Base Balad; burn pit proximity documented."
+      doc_id: dd214_supp
+      locate: "1.2 km"
+    - event_id: e2
+      date: "2006-03"
+      type: symptom
+      summary: "Persistent cough and exertional dyspnea reported at sick call."
+      doc_id: str_2004_2008
+      locate: "persistent dry cough and exertional dyspnea"
+    - event_id: e3
+      date: "2015-08"
+      type: denial
+      summary: "Claim denied; no current diagnosis and no medical nexus."
+      doc_id: vba_denial_2015
+      locate: "service connection"
+    - event_id: e4
+      date: "2019-11"
+      type: diagnosis
+      summary: "Constrictive bronchiolitis confirmed on surgical lung biopsy."
+      doc_id: pulm_consult_2019
+      locate: "constrictive bronchiolitis with"
+    - event_id: e5
+      date: "2023-02"
+      type: claim
+      summary: "PACT Act presumptive claim filed for constrictive bronchiolitis."
+      doc_id: vba_claim_2023
+      locate: "Presumptive service connection"
+  chains:
+    - condition: "Constrictive bronchiolitis"
+      chain_event_ids: [e1, e2, e4]
+      nexus_summary: >-
+        Documented burn pit exposure precedes in-service respiratory symptoms,
+        which are continuous through to biopsy-confirmed diagnosis.
+  # The demo's central claim, measured from the built corpus rather than asserted.
+  measure_separation:
+    from_doc: str_2004_2008
+    to_doc: pulm_consult_2019

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZGX Fury — VA Disability Claims Evidence Assembly</title>
+<style>
+  :root {
+    --hp-blue: #3d7bff; --bg: #0b0e14; --panel: #10141d; --line: #1c2432;
+    --text: #eef1f6; --muted: #6b7488;
+    --verified: #2fbf71; --amber: #f0a533; --red: #e04b4b;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 16px/1.55 Inter, system-ui, sans-serif;
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  header { display: flex; align-items: center; gap: 18px; padding: 16px 28px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  header h1 { font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+  header h1 span { color: var(--hp-blue); }
+  /* Measured values render in accent; calculated ones are visibly demoted so
+     the difference is legible on screen, not buried in the /metrics payload. */
+  .counter.est b { color: var(--muted); }
+  #kv-est { display: none; color: var(--amber); font-style: normal; }
+  .counters { margin-left: auto; display: flex; gap: 40px; font-family: var(--mono); }
+  .counter b { display: block; font-size: 26px; font-weight: 700; color: var(--hp-blue); letter-spacing: -0.02em; }
+  .counter span { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+
+  main { flex: 1 1 auto; display: flex; min-height: 0; }
+  #timeline-panel { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 8px 12px 0; }
+  svg { width: 100%; flex: 1 1 auto; min-height: 0; }
+
+  /* Density strip: one tick per page of the record. */
+  #density { flex: 0 0 auto; padding: 10px 22px 16px; opacity: 0; transition: opacity .7s ease .4s; }
+  #density.in { opacity: 1; }
+  .dens-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 7px; }
+  .dens-head span { font: 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #4c5568; }
+  .dens-head b { margin-left: auto; font: 700 13px/1 var(--mono); color: var(--hp-blue); }
+  .dens-strip { display: flex; gap: 1px; padding: 0 2px; height: 26px; align-items: stretch; }
+  .dens-strip i { flex: 1 1 0; min-width: 0; background: #1a2130; border-radius: .5px; }
+  .dens-strip i.on { background: var(--hp-blue); box-shadow: 0 0 7px rgba(61,123,255,.9); }
+
+  #doc-panel-wrap { flex: 0 0 380px; border-left: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; min-height: 0; }
+  #doc-title { padding: 14px 20px; border-bottom: 1px solid var(--line); font: 700 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); flex: 0 0 auto; }
+  #doc-panel { flex: 1 1 auto; overflow-y: auto; padding: 8px 0; }
+
+  .log-row { padding: 12px 20px; border-bottom: 1px solid #161c27; cursor: pointer; }
+  .log-row:hover { background: #141924; }
+  .log-head { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .date { font: 700 13px/1 var(--mono); color: var(--text); }
+  .v { margin-left: auto; font: 700 10px/1 var(--mono); letter-spacing: .1em; }
+  .v.pending { color: var(--muted); }
+  .v.ok { color: var(--verified); }
+  .v.warn { color: var(--amber); }
+  .why { font-size: 12px; color: var(--amber); margin-top: 5px; line-height: 1.45; }
+  .anchor { font: 12px/1.6 var(--mono); color: var(--hp-blue); word-break: break-all; }
+  .anchor.big { font-size: 14px; margin: 10px 0; }
+  .log-row.chain { background: #121a2b; cursor: default; }
+  .cond { font-weight: 650; font-size: 14px; margin-bottom: 6px; }
+  .reason { font-size: 13px; color: #9aa4b6; line-height: 1.5; }
+  .doc-view { padding: 18px 20px; }
+  .src { margin: 12px 0; border: 1px solid #1e2735; border-radius: 5px; overflow: hidden; }
+  .srcline { font: 11.5px/1.65 var(--mono); color: #8590a3; padding: 0 8px; white-space: pre-wrap; word-break: break-word; }
+  .srcline.hit { background: rgba(61,123,255,.16); color: var(--text); box-shadow: inset 2px 0 0 var(--hp-blue); }
+  .ln { display: inline-block; min-width: 46px; color: #4a5364; user-select: none; }
+  .doc-view p { font-size: 14px; color: #9aa4b6; margin: 12px 0; }
+  .doc-view .q { font-weight: 650; margin-bottom: 10px; }
+  .pend { color: var(--amber) !important; font-size: 13px !important; }
+  #back { margin-top: 14px; background: none; border: 1px solid #2a3446; color: var(--muted); padding: 8px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+  #back:hover { color: var(--text); border-color: #3c4a63; }
+
+  #status { padding: 11px 28px; font: 13px/1.4 var(--mono); color: var(--muted); border-top: 1px solid var(--line); flex: 0 0 auto; }
+  #status.err { color: var(--red); }
+  .controls { padding: 12px 28px 18px; display: flex; gap: 12px; align-items: center; flex: 0 0 auto; }
+  select, input {
+    background: var(--panel); border: 1px solid #26303f; color: var(--text);
+    padding: 12px 15px; border-radius: 7px; font-size: 15px; font-family: inherit;
+  }
+  input { flex: 1; }
+  input::placeholder { color: #4e5769; }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--hp-blue); outline-offset: 2px; }
+  button { background: var(--hp-blue); border: 0; color: #fff; padding: 12px 24px; border-radius: 7px; cursor: pointer; font-weight: 650; font-size: 15px; font-family: inherit; }
+  button:hover { background: #5590ff; }
+
+  .ev-summary { font-size: 14px; line-height: 1.4; color: #97a1b3; text-align: center; }
+  .ev-summary.bottom { display: flex; align-items: flex-end; justify-content: center; height: 90px; }
+  .event-node { cursor: pointer; opacity: 0; transition: opacity .55s ease; }
+  .event-node.in { opacity: 1; }
+  .event-node:hover .ev-summary { color: var(--text); }
+  .arc { stroke: var(--hp-blue); stroke-width: 2.5; fill: none; opacity: 0; stroke-dasharray: 1400; stroke-dashoffset: 1400; }
+  .arc.in { opacity: .85; animation: draw 1.5s ease forwards; }
+  .span-measure { opacity: 0; transition: opacity .6s ease .8s; }
+  .span-measure.in { opacity: 1; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .event-node, .arc, .span-measure { transition: none; animation: none; opacity: 1; stroke-dashoffset: 0; }
+  }
+  #verdict { display: none; }
+  #verdict.in { display: block; padding: 13px 28px; border-bottom: 1px solid var(--line); flex: 0 0 auto; }
+  #verdict.yes { background: linear-gradient(90deg, rgba(47,191,113,.13), transparent 70%); box-shadow: inset 3px 0 0 var(--verified); }
+  #verdict.no { background: linear-gradient(90deg, rgba(240,165,51,.13), transparent 70%); box-shadow: inset 3px 0 0 var(--amber); }
+  .vd-head { display: flex; align-items: baseline; gap: 14px; }
+  .vd-flag { font: 700 13px/1 var(--mono); letter-spacing: .1em; }
+  #verdict.yes .vd-flag { color: var(--verified); }
+  #verdict.no .vd-flag { color: var(--amber); }
+  .vd-cond { font-size: 15px; font-weight: 650; }
+  .vd-why { font-size: 13px; color: #9aa4b6; margin-top: 5px; max-width: 105ch; }
+  .vd-note { font: 11px/1 var(--mono); color: #5a6376; margin-top: 7px; }
+  .logo { height: 44px; width: auto; object-fit: contain; flex: 0 0 auto; }
+  .logo-va { margin-left: 22px; }
+  .logo-hp { margin-right: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo_HP_Electric_Blue_keyline.png" alt="HP" class="logo logo-hp">
+  <h1>HP ZGX Fury <span>•</span> VA Disability Claims Evidence Assembly</h1>
+  <img src="us-department-of-veterans-affairs-logo.png" alt="U.S. Department of Veterans Affairs" class="logo logo-va">
+  
+  <div class="counters">
+    <div class="counter"><b id="c-tokens">0</b><span>context tokens</span></div>
+    <div class="counter"><b id="c-pages">0</b><span>pages analyzed</span></div>
+    <div class="counter est"><b id="c-kv">0.0</b><span>KV cache (GB) <i id="kv-est">est.</i></span></div>
+  </div>
+</header>
+<div id="verdict"></div>
+<main>
+  <div id="timeline-panel">
+    <svg id="timeline" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Veteran record evidence timeline"></svg>
+    <div id="density"></div>
+  </div>
+  <div id="doc-panel-wrap">
+    <div id="doc-title">Evidence log</div>
+    <div id="doc-panel"></div>
+  </div>
+</main>
+<div id="status">Loading…</div>
+<div class="controls">
+  <select id="veteran" aria-label="Veteran record"></select>
+  <input id="ask" placeholder="Ask anything about this record…">
+  <button id="ask-btn">Ask</button>
+  <button id="run-btn">Run analysis</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

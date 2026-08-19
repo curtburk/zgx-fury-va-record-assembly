@@ -1,0 +1,4 @@
+PyYAML==6.0.2
+# Optional: exact token counts via the target model's tokenizer.
+#   pip install transformers
+#   python build_corpus.py --profile ... --tokenizer Qwen/Qwen3-235B-A22B-FP8

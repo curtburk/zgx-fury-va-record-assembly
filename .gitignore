@@ -1,0 +1,45 @@
+# --- Secrets and environment ---
+.env
+*.env.local
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# --- Logs ---
+*.log
+nohup.out
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- HuggingFace / model weights ---
+# Weights are downloaded at runtime, never committed.
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.onnx
+.cache/
+
+# --- vLLM / inference cache ---
+*.cuda_cache/
+
+# --- Temporary test artifacts ---
+/tmp/
+*.tmp
+
+# --- Corpus: COMMIT this ---
+# The generated corpus is checked in so sales can clone-and-run without
+# needing Python, PyYAML, or the model tokenizer installed. Content is
+# entirely synthetic (see corpus/ATTESTATION.md). Regenerate with:
+#   cd generator && python3 build_corpus.py --profile profiles/vet_a.yaml --out ../corpus

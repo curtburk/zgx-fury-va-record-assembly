@@ -1,0 +1,63 @@
+{
+  "veteran_id": "vet_a",
+  "events": [
+    {
+      "event_id": "e1",
+      "date": "2004-06",
+      "type": "exposure",
+      "summary": "Deployed to Joint Base Balad; burn pit proximity documented.",
+      "anchors": [
+        "dd214_supp:L22-22"
+      ]
+    },
+    {
+      "event_id": "e2",
+      "date": "2006-03",
+      "type": "symptom",
+      "summary": "Persistent cough and exertional dyspnea reported at sick call.",
+      "anchors": [
+        "str_2004_2008:L356-356"
+      ]
+    },
+    {
+      "event_id": "e3",
+      "date": "2015-08",
+      "type": "denial",
+      "summary": "Claim denied; no current diagnosis and no medical nexus.",
+      "anchors": [
+        "vba_denial_2015:L15-15"
+      ]
+    },
+    {
+      "event_id": "e4",
+      "date": "2019-11",
+      "type": "diagnosis",
+      "summary": "Constrictive bronchiolitis confirmed on surgical lung biopsy.",
+      "anchors": [
+        "pulm_consult_2019:L34-34"
+      ]
+    },
+    {
+      "event_id": "e5",
+      "date": "2023-02",
+      "type": "claim",
+      "summary": "PACT Act presumptive claim filed for constrictive bronchiolitis.",
+      "anchors": [
+        "vba_claim_2023:L15-15"
+      ]
+    }
+  ],
+  "chains": [
+    {
+      "condition": "Constrictive bronchiolitis",
+      "chain_event_ids": [
+        "e1",
+        "e2",
+        "e4"
+      ],
+      "nexus_summary": "Documented burn pit exposure precedes in-service respiratory symptoms, which are continuous through to biopsy-confirmed diagnosis."
+    }
+  ],
+  "_separation": 581884,
+  "_separation_docs": 797
+}

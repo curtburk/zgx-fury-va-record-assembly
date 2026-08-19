@@ -1,0 +1,62 @@
+# fury-pact-adjudication
+# Modes: mock | nano | fury  (set MODE in .env)
+# Standing rule: in nano mode this stack does NOT launch vLLM.
+# It points at the EXISTING running instance (one-vLLM rule; driver 580.x
+# cannot run the 26.01 container anyway).
+
+services:
+  backend:
+    build: ./backend
+    platform: linux/arm64
+    ports:
+      - "8420:8420"          # avoid collisions: 8000 (Deck Factory), 8100 (Cosmos)
+    environment:
+      - MODE=${MODE:-mock}
+      - VLLM_BASE_URL=${VLLM_BASE_URL:-http://host.docker.internal:8001/v1}
+      - MODEL_NAME=${MODEL_NAME:-Qwen/Qwen3-235B-A22B-FP8}
+      - MAX_CONTEXT_TOKENS=${MAX_CONTEXT_TOKENS:-600000}
+      - CORPUS_DIR=/corpus
+    volumes:
+      - ./corpus:/corpus:ro   # :ro during demo runs, per standard pattern
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    image: nginx:alpine
+    platform: linux/arm64
+    ports:
+      - "8421:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+
+  # fury mode only — never started on Nano. Guarded by profile.
+  vllm-fury:
+    profiles: ["fury"]
+    image: ${VLLM_IMAGE:-nvcr.io/nvidia/vllm:26.01-py3}
+    platform: linux/arm64
+    ipc: host
+    # NO --restart unless-stopped: OOM + auto-restart = GPU memory leak loop
+    # UNVERIFIED: --rope-scaling flag format and YaRN-to-655K support on
+    # Blackwell Ultra are not yet validated. Phase 5.1 confirms against the
+    # shipped build's docs before this is trusted.
+    command: >
+      vllm serve ${MODEL_NAME:-Qwen/Qwen3-235B-A22B-FP8}
+      --max-model-len 655360
+      --rope-scaling '{"rope_type":"yarn","factor":4.0,"original_max_position_embeddings":262144}'
+      --enable-prefix-caching
+      --gpu-memory-utilization 0.92
+      --port 8001
+    ports:
+      - "8001:8001"
+    volumes:
+      - ${HOME}/models:/root/.cache/huggingface
+      - ${HOME}/.cache/vllm:/root/.cache/vllm   # persist compiled kernels/CUDA graphs
+    environment:
+      - HF_HOME=/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

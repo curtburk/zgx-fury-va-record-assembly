@@ -1,0 +1,37 @@
+[
+ {
+  "_delay": 0.6,
+  "claim_id": "exposure",
+  "supported": true,
+  "confidence": 0.97,
+  "rationale": "Unit record places veteran at Balad within burn pit operational window."
+ },
+ {
+  "_delay": 0.6,
+  "claim_id": "symptom_onset",
+  "supported": true,
+  "confidence": 0.94,
+  "rationale": "STR entry documents cough and dyspnea on exertion."
+ },
+ {
+  "_delay": 0.6,
+  "claim_id": "claim_0",
+  "supported": true,
+  "confidence": 0.98,
+  "rationale": "Denial letter states direct service connection not established."
+ },
+ {
+  "_delay": 0.6,
+  "claim_id": "diagnosis",
+  "supported": true,
+  "confidence": 0.99,
+  "rationale": "Consult note documents biopsy-confirmed constrictive bronchiolitis."
+ },
+ {
+  "_delay": 0.6,
+  "claim_id": "claim_1",
+  "supported": true,
+  "confidence": 0.96,
+  "rationale": "Claim form cites PACT Act presumptive category."
+ }
+]
