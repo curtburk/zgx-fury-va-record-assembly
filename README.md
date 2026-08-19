@@ -1,6 +1,5 @@
-# fury-pact-adjudication
-
-**Status: proof of concept.** This is a demo, not a product. See
+# Veterans' Affairs Record Assembly
+**Status: proof of concept.** This is a demo, not a product, and is not affiliated with or endorsed by the US Department of Veterans Affairs. See
 "Productionizing this" below for what a real deployment would require.
 
 ## What this does
