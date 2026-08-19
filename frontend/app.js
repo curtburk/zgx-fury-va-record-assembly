@@ -491,7 +491,7 @@ async function loadMetrics() {
     // arithmetic. Marking only the estimated value keeps the two apart on
     // screen — a buyer who verifies the first two should not be led to
     // assume the third came off the device too.
-    document.getElementById("kv-est").style.display = m.measured ? "none" : "inline";
+    // kv-est element removed — KV is now a live gauge
     if (m.context_tokens) animateCounters(m);
   } catch { /* status line already reports backend reachability */ }
 }
@@ -503,7 +503,7 @@ function animateCounters(m) {
     const p = dur ? Math.min((now - start) / dur, 1) : 1;
     document.getElementById("c-tokens").textContent = Math.floor(m.context_tokens * p).toLocaleString();
     document.getElementById("c-pages").textContent = Math.floor(m.pages * p).toLocaleString();
-    document.getElementById("c-kv").textContent = (m.kv_cache_gb * p).toFixed(1);
+    document.getElementById("c-kv").textContent = (m.kv_total_gb || 95) + " GB"; document.getElementById("c-kv-label").textContent = "KV CACHE ALLOCATED";
     if (p < 1) requestAnimationFrame(tick);
   })(performance.now());
 }

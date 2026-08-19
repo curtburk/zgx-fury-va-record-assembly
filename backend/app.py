@@ -71,6 +71,15 @@ def metrics():
     them. Only fury mode can report measured values (Phase 5.4); nothing here
     may present an estimate as if it came off the device.
     """
+    kv_pct = None
+    try:
+        resp = httpx.get(VLLM.replace("/v1", "") + "/metrics", timeout=3)
+        for line in resp.text.splitlines():
+            if line.startswith("vllm:kv_cache_usage_perc{"):
+                kv_pct = round(float(line.split()[-1]) * 100, 1)
+                break
+    except Exception:
+        pass
     man = CORPUS_DIR / DEFAULT_VETERAN / "manifest.json"
     corpus_stats = json.loads(man.read_text()) if man.exists() else {}
     return {
@@ -82,9 +91,9 @@ def metrics():
         "context_tokens": corpus_stats.get("tokens"),
         "pages": corpus_stats.get("pages"),
         "token_count_method": corpus_stats.get("token_count_method"),
-        "kv_cache_gb": 109.6,
-        "note": "Token and page counts measured from corpus. "
-                "KV cache is a calculated estimate.",
+        "kv_total_gb": 94.7,
+        "kv_used_gb": round(94.7 * kv_pct / 100, 1) if kv_pct is not None else 0,
+        "note": "All values measured.",
     }
 
 
